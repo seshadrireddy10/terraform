@@ -30,16 +30,6 @@ func KeyVaultSecretExistsContext(t testing.TestingT, ctx context.Context, keyVau
 	return result
 }
 
-// KeyVaultSecretExists indicates whether a key vault secret exists; otherwise false.
-// This function would fail the test if there is an error.
-//
-// Deprecated: Use [KeyVaultSecretExistsContext] instead.
-func KeyVaultSecretExists(t testing.TestingT, keyVaultName string, secretName string) bool {
-	t.Helper()
-
-	return KeyVaultSecretExistsContext(t, context.Background(), keyVaultName, secretName) //nolint:staticcheck
-}
-
 // KeyVaultKeyExistsContext indicates whether a key vault key exists; otherwise false.
 // This function would fail the test if there is an error.
 // The ctx parameter supports cancellation and timeouts.
@@ -52,16 +42,6 @@ func KeyVaultKeyExistsContext(t testing.TestingT, ctx context.Context, keyVaultN
 	return result
 }
 
-// KeyVaultKeyExists indicates whether a key vault key exists; otherwise false.
-// This function would fail the test if there is an error.
-//
-// Deprecated: Use [KeyVaultKeyExistsContext] instead.
-func KeyVaultKeyExists(t testing.TestingT, keyVaultName string, keyName string) bool {
-	t.Helper()
-
-	return KeyVaultKeyExistsContext(t, context.Background(), keyVaultName, keyName) //nolint:staticcheck
-}
-
 // KeyVaultCertificateExistsContext indicates whether a key vault certificate exists; otherwise false.
 // This function would fail the test if there is an error.
 // The ctx parameter supports cancellation and timeouts.
@@ -72,16 +52,6 @@ func KeyVaultCertificateExistsContext(t testing.TestingT, ctx context.Context, k
 	require.NoError(t, err)
 
 	return result
-}
-
-// KeyVaultCertificateExists indicates whether a key vault certificate exists; otherwise false.
-// This function would fail the test if there is an error.
-//
-// Deprecated: Use [KeyVaultCertificateExistsContext] instead.
-func KeyVaultCertificateExists(t testing.TestingT, keyVaultName string, certificateName string) bool {
-	t.Helper()
-
-	return KeyVaultCertificateExistsContext(t, context.Background(), keyVaultName, certificateName) //nolint:staticcheck
 }
 
 // KeyVaultCertificateExistsContextE indicates whether a certificate exists in key vault; otherwise false.
@@ -110,13 +80,6 @@ func KeyVaultCertificateExistsContextE(ctx context.Context, keyVaultName, certif
 	return false, nil
 }
 
-// KeyVaultCertificateExistsE indicates whether a certificate exists in key vault; otherwise false.
-//
-// Deprecated: Use [KeyVaultCertificateExistsContextE] instead.
-func KeyVaultCertificateExistsE(keyVaultName, certificateName string) (bool, error) {
-	return KeyVaultCertificateExistsContextE(context.Background(), keyVaultName, certificateName)
-}
-
 // KeyVaultKeyExistsContextE indicates whether a key exists in the key vault; otherwise false.
 // The ctx parameter supports cancellation and timeouts.
 func KeyVaultKeyExistsContextE(ctx context.Context, keyVaultName, keyName string) (bool, error) {
@@ -141,13 +104,6 @@ func KeyVaultKeyExistsContextE(ctx context.Context, keyVaultName, keyName string
 	}
 
 	return false, nil
-}
-
-// KeyVaultKeyExistsE indicates whether a key exists in the key vault; otherwise false.
-//
-// Deprecated: Use [KeyVaultKeyExistsContextE] instead.
-func KeyVaultKeyExistsE(keyVaultName, keyName string) (bool, error) {
-	return KeyVaultKeyExistsContextE(context.Background(), keyVaultName, keyName)
 }
 
 // KeyVaultSecretExistsContextE indicates whether a secret exists in the key vault; otherwise false.
@@ -176,69 +132,10 @@ func KeyVaultSecretExistsContextE(ctx context.Context, keyVaultName, secretName 
 	return false, nil
 }
 
-// KeyVaultSecretExistsE indicates whether a secret exists in the key vault; otherwise false.
-//
-// Deprecated: Use [KeyVaultSecretExistsContextE] instead.
-func KeyVaultSecretExistsE(keyVaultName, secretName string) (bool, error) {
-	return KeyVaultSecretExistsContextE(context.Background(), keyVaultName, secretName)
-}
-
 // GetKeyVaultSecretsClientContextE creates a KeyVault secrets client.
 // The ctx parameter supports cancellation and timeouts.
 func GetKeyVaultSecretsClientContextE(_ context.Context, keyVaultName string) (*azsecrets.Client, error) {
-	keyVaultSuffix, err := GetKeyVaultURISuffixContextE( //nolint:contextcheck
-
-		// GetKeyVaultSecretsClientE creates a KeyVault secrets client.
-		//
-		// Deprecated: Use [GetKeyVaultSecretsClientContextE] instead.
-
-		// GetKeyVaultKeysClientContextE creates a KeyVault keys client.
-		// The ctx parameter supports cancellation and timeouts.
-
-		//nolint:contextcheck
-
-		// GetKeyVaultKeysClientE creates a KeyVault keys client.
-		//
-		// Deprecated: Use [GetKeyVaultKeysClientContextE] instead.
-
-		// GetKeyVaultCertificatesClientContextE creates a KeyVault certificates client.
-		// The ctx parameter supports cancellation and timeouts.
-
-		//nolint:contextcheck
-
-		// GetKeyVaultCertificatesClientE creates a KeyVault certificates client.
-		//
-		// Deprecated: Use [GetKeyVaultCertificatesClientContextE] instead.
-
-		// GetKeyVaultContext is a helper function that gets the keyvault management object.
-		// This function would fail the test if there is an error.
-		// The ctx parameter supports cancellation and timeouts.
-
-		// GetKeyVault is a helper function that gets the keyvault management object.
-		// This function would fail the test if there is an error.
-		//
-		// Deprecated: Use [GetKeyVaultContext] instead.
-
-		//nolint:staticcheck
-
-		// GetKeyVaultContextE is a helper function that gets the keyvault management object.
-		// The ctx parameter supports cancellation and timeouts.
-
-		// Create a key vault management client
-
-		// GetKeyVaultWithClient gets the specified Key Vault using the provided VaultsClient.
-		// This variant is useful for testing with fake clients.
-
-		// GetKeyVaultE is a helper function that gets the keyvault management object.
-		//
-		// Deprecated: Use [GetKeyVaultContextE] instead.
-
-		// GetKeyVaultManagementClientContextE is a helper function that will setup a key vault management client.
-		// The ctx parameter supports cancellation and timeouts.
-
-		// GetKeyVaultManagementClientE is a helper function that will setup a key vault management client.
-		//
-		// Deprecated: Use [GetKeyVaultManagementClientContextE] instead.
+	keyVaultSuffix, err := GetKeyVaultURISuffixContextE(
 
 		context.Background())
 	if err != nil {

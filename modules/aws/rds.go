@@ -41,8 +41,6 @@ func GetAddressOfRdsInstanceContext(t testing.TestingT, ctx context.Context, dbI
 }
 
 // GetAddressOfRdsInstance gets the address of the given RDS Instance in the given region.
-//
-// Deprecated: Use [GetAddressOfRdsInstanceContext] instead.
 func GetAddressOfRdsInstance(t testing.TestingT, dbInstanceID string, awsRegion string) string {
 	t.Helper()
 
@@ -50,8 +48,6 @@ func GetAddressOfRdsInstance(t testing.TestingT, dbInstanceID string, awsRegion 
 }
 
 // GetAddressOfRdsInstanceE gets the address of the given RDS Instance in the given region.
-//
-// Deprecated: Use [GetAddressOfRdsInstanceContextE] instead.
 func GetAddressOfRdsInstanceE(t testing.TestingT, dbInstanceID string, awsRegion string) (string, error) {
 	return GetAddressOfRdsInstanceContextE(t, context.Background(), dbInstanceID, awsRegion)
 }
@@ -83,8 +79,6 @@ func GetPortOfRdsInstanceContext(t testing.TestingT, ctx context.Context, dbInst
 }
 
 // GetPortOfRdsInstance gets the port of the given RDS Instance in the given region.
-//
-// Deprecated: Use [GetPortOfRdsInstanceContext] instead.
 func GetPortOfRdsInstance(t testing.TestingT, dbInstanceID string, awsRegion string) int32 {
 	t.Helper()
 
@@ -92,8 +86,6 @@ func GetPortOfRdsInstance(t testing.TestingT, dbInstanceID string, awsRegion str
 }
 
 // GetPortOfRdsInstanceE gets the port of the given RDS Instance in the given region.
-//
-// Deprecated: Use [GetPortOfRdsInstanceContextE] instead.
 func GetPortOfRdsInstanceE(t testing.TestingT, dbInstanceID string, awsRegion string) (int32, error) {
 	return GetPortOfRdsInstanceContextE(t, context.Background(), dbInstanceID, awsRegion)
 }
@@ -135,8 +127,6 @@ func GetWhetherSchemaExistsInRdsMySQLInstanceContext(t testing.TestingT, ctx con
 }
 
 // GetWhetherSchemaExistsInRdsMySQLInstance checks whether the specified schema/table name exists in the RDS MySQL instance.
-//
-// Deprecated: Use [GetWhetherSchemaExistsInRdsMySQLInstanceContext] instead.
 func GetWhetherSchemaExistsInRdsMySQLInstance(t testing.TestingT, dbURL string, dbPort int32, dbUsername string, dbPassword string, expectedSchemaName string) bool {
 	t.Helper()
 
@@ -144,15 +134,11 @@ func GetWhetherSchemaExistsInRdsMySQLInstance(t testing.TestingT, dbURL string, 
 }
 
 // GetWhetherSchemaExistsInRdsMySQLInstanceE checks whether the specified schema/table name exists in the RDS MySQL instance.
-//
-// Deprecated: Use [GetWhetherSchemaExistsInRdsMySQLInstanceContextE] instead.
 func GetWhetherSchemaExistsInRdsMySQLInstanceE(t testing.TestingT, dbURL string, dbPort int32, dbUsername string, dbPassword string, expectedSchemaName string) (bool, error) {
 	return GetWhetherSchemaExistsInRdsMySQLInstanceContextE(t, context.Background(), dbURL, dbPort, dbUsername, dbPassword, expectedSchemaName)
 }
 
 // GetWhetherSchemaExistsInRdsMySqlInstance checks whether the specified schema/table name exists in the RDS MySQL instance.
-//
-// Deprecated: Use [GetWhetherSchemaExistsInRdsMySQLInstanceContext] instead.
 //
 //nolint:staticcheck,revive // preserving deprecated function name
 func GetWhetherSchemaExistsInRdsMySqlInstance(t testing.TestingT, dbURL string, dbPort int32, dbUsername string, dbPassword string, expectedSchemaName string) bool {
@@ -162,8 +148,6 @@ func GetWhetherSchemaExistsInRdsMySqlInstance(t testing.TestingT, dbURL string, 
 }
 
 // GetWhetherSchemaExistsInRdsMySqlInstanceE checks whether the specified schema/table name exists in the RDS MySQL instance.
-//
-// Deprecated: Use [GetWhetherSchemaExistsInRdsMySQLInstanceContextE] instead.
 //
 //nolint:staticcheck,revive // preserving deprecated function name
 func GetWhetherSchemaExistsInRdsMySqlInstanceE(t testing.TestingT, dbURL string, dbPort int32, dbUsername string, dbPassword string, expectedSchemaName string) (bool, error) {
@@ -207,8 +191,6 @@ func GetWhetherSchemaExistsInRdsPostgresInstanceContext(t testing.TestingT, ctx 
 }
 
 // GetWhetherSchemaExistsInRdsPostgresInstance checks whether the specified schema/table name exists in the RDS Postgres instance.
-//
-// Deprecated: Use [GetWhetherSchemaExistsInRdsPostgresInstanceContext] instead.
 func GetWhetherSchemaExistsInRdsPostgresInstance(t testing.TestingT, dbURL string, dbPort int32, dbUsername string, dbPassword string, expectedSchemaName string) bool {
 	t.Helper()
 
@@ -216,8 +198,6 @@ func GetWhetherSchemaExistsInRdsPostgresInstance(t testing.TestingT, dbURL strin
 }
 
 // GetWhetherSchemaExistsInRdsPostgresInstanceE checks whether the specified schema/table name exists in the RDS Postgres instance.
-//
-// Deprecated: Use [GetWhetherSchemaExistsInRdsPostgresInstanceContextE] instead.
 func GetWhetherSchemaExistsInRdsPostgresInstanceE(t testing.TestingT, dbURL string, dbPort int32, dbUsername string, dbPassword string, expectedSchemaName string) (bool, error) {
 	return GetWhetherSchemaExistsInRdsPostgresInstanceContextE(t, context.Background(), dbURL, dbPort, dbUsername, dbPassword, expectedSchemaName)
 }
@@ -236,7 +216,7 @@ func GetParameterValueForParameterOfRdsInstanceContextE(t testing.TestingT, ctx 
 		}
 	}
 
-	return "", ParameterForDbInstanceNotFound{ParameterName: parameterName, DbInstanceID: dbInstanceID, AwsRegion: awsRegion} //nolint:staticcheck,revive // preserving existing field name
+	return "", ParameterForDBInstanceNotFound{ParameterName: parameterName, DbInstanceID: dbInstanceID, AwsRegion: awsRegion} //nolint:staticcheck,revive // preserving existing field name
 }
 
 // GetParameterValueForParameterOfRdsInstanceContext gets the value of the parameter name specified for the RDS instance in the given region.
@@ -251,8 +231,6 @@ func GetParameterValueForParameterOfRdsInstanceContext(t testing.TestingT, ctx c
 }
 
 // GetParameterValueForParameterOfRdsInstance gets the value of the parameter name specified for the RDS instance in the given region.
-//
-// Deprecated: Use [GetParameterValueForParameterOfRdsInstanceContext] instead.
 func GetParameterValueForParameterOfRdsInstance(t testing.TestingT, parameterName string, dbInstanceID string, awsRegion string) string {
 	t.Helper()
 
@@ -260,8 +238,6 @@ func GetParameterValueForParameterOfRdsInstance(t testing.TestingT, parameterNam
 }
 
 // GetParameterValueForParameterOfRdsInstanceE gets the value of the parameter name specified for the RDS instance in the given region.
-//
-// Deprecated: Use [GetParameterValueForParameterOfRdsInstanceContextE] instead.
 func GetParameterValueForParameterOfRdsInstanceE(t testing.TestingT, parameterName string, dbInstanceID string, awsRegion string) (string, error) {
 	return GetParameterValueForParameterOfRdsInstanceContextE(t, context.Background(), parameterName, dbInstanceID, awsRegion)
 }
@@ -289,7 +265,7 @@ func GetOptionSettingForOfRdsInstanceContextE(t testing.TestingT, ctx context.Co
 		}
 	}
 
-	return "", OptionGroupOptionSettingForDbInstanceNotFound{OptionName: optionName, OptionSettingName: optionSettingName, DbInstanceID: dbInstanceID, AwsRegion: awsRegion} //nolint:staticcheck,revive // preserving existing field name
+	return "", OptionGroupOptionSettingForDBInstanceNotFound{OptionName: optionName, OptionSettingName: optionSettingName, DbInstanceID: dbInstanceID, AwsRegion: awsRegion} //nolint:staticcheck,revive // preserving existing field name
 }
 
 // GetOptionSettingForOfRdsInstanceContext gets the value of the option name in the option group specified for the RDS instance in the given region.
@@ -304,8 +280,6 @@ func GetOptionSettingForOfRdsInstanceContext(t testing.TestingT, ctx context.Con
 }
 
 // GetOptionSettingForOfRdsInstance gets the value of the option name in the option group specified for the RDS instance in the given region.
-//
-// Deprecated: Use [GetOptionSettingForOfRdsInstanceContext] instead.
 func GetOptionSettingForOfRdsInstance(t testing.TestingT, optionName string, optionSettingName string, dbInstanceID, awsRegion string) string {
 	t.Helper()
 
@@ -313,8 +287,6 @@ func GetOptionSettingForOfRdsInstance(t testing.TestingT, optionName string, opt
 }
 
 // GetOptionSettingForOfRdsInstanceE gets the value of the option name in the option group specified for the RDS instance in the given region.
-//
-// Deprecated: Use [GetOptionSettingForOfRdsInstanceContextE] instead.
 func GetOptionSettingForOfRdsInstanceE(t testing.TestingT, optionName string, optionSettingName string, dbInstanceID, awsRegion string) (string, error) {
 	return GetOptionSettingForOfRdsInstanceContextE(t, context.Background(), optionName, optionSettingName, dbInstanceID, awsRegion)
 }
@@ -346,8 +318,6 @@ func GetOptionGroupNameOfRdsInstanceContext(t testing.TestingT, ctx context.Cont
 }
 
 // GetOptionGroupNameOfRdsInstance gets the name of the option group associated with the RDS instance
-//
-// Deprecated: Use [GetOptionGroupNameOfRdsInstanceContext] instead.
 func GetOptionGroupNameOfRdsInstance(t testing.TestingT, dbInstanceID string, awsRegion string) string {
 	t.Helper()
 
@@ -355,8 +325,6 @@ func GetOptionGroupNameOfRdsInstance(t testing.TestingT, dbInstanceID string, aw
 }
 
 // GetOptionGroupNameOfRdsInstanceE gets the name of the option group associated with the RDS instance
-//
-// Deprecated: Use [GetOptionGroupNameOfRdsInstanceContextE] instead.
 func GetOptionGroupNameOfRdsInstanceE(t testing.TestingT, dbInstanceID string, awsRegion string) (string, error) {
 	return GetOptionGroupNameOfRdsInstanceContextE(t, context.Background(), dbInstanceID, awsRegion)
 }
@@ -398,8 +366,6 @@ func GetOptionsOfOptionGroupContext(t testing.TestingT, ctx context.Context, opt
 }
 
 // GetOptionsOfOptionGroup gets the options of the option group specified
-//
-// Deprecated: Use [GetOptionsOfOptionGroupContext] instead.
 func GetOptionsOfOptionGroup(t testing.TestingT, optionGroupName string, awsRegion string) []types.Option {
 	t.Helper()
 
@@ -407,8 +373,6 @@ func GetOptionsOfOptionGroup(t testing.TestingT, optionGroupName string, awsRegi
 }
 
 // GetOptionsOfOptionGroupE gets the options of the option group specified
-//
-// Deprecated: Use [GetOptionsOfOptionGroupContextE] instead.
 func GetOptionsOfOptionGroupE(t testing.TestingT, optionGroupName string, awsRegion string) ([]types.Option, error) {
 	return GetOptionsOfOptionGroupContextE(t, context.Background(), optionGroupName, awsRegion)
 }
@@ -466,8 +430,6 @@ func GetAllParametersOfRdsInstanceContext(t testing.TestingT, ctx context.Contex
 }
 
 // GetAllParametersOfRdsInstance gets all the parameters defined in the parameter group for the RDS instance in the given region.
-//
-// Deprecated: Use [GetAllParametersOfRdsInstanceContext] instead.
 func GetAllParametersOfRdsInstance(t testing.TestingT, dbInstanceID string, awsRegion string) []types.Parameter {
 	t.Helper()
 
@@ -475,8 +437,6 @@ func GetAllParametersOfRdsInstance(t testing.TestingT, dbInstanceID string, awsR
 }
 
 // GetAllParametersOfRdsInstanceE gets all the parameters defined in the parameter group for the RDS instance in the given region.
-//
-// Deprecated: Use [GetAllParametersOfRdsInstanceContextE] instead.
 func GetAllParametersOfRdsInstanceE(t testing.TestingT, dbInstanceID string, awsRegion string) ([]types.Parameter, error) {
 	return GetAllParametersOfRdsInstanceContextE(t, context.Background(), dbInstanceID, awsRegion)
 }
@@ -504,8 +464,6 @@ func GetRdsInstanceDetailsContextE(t testing.TestingT, ctx context.Context, dbIn
 }
 
 // GetRdsInstanceDetailsE gets the details of a single DB instance whose identifier is passed.
-//
-// Deprecated: Use [GetRdsInstanceDetailsContextE] instead.
 func GetRdsInstanceDetailsE(t testing.TestingT, dbInstanceID string, awsRegion string) (*types.DBInstance, error) {
 	return GetRdsInstanceDetailsContextE(t, context.Background(), dbInstanceID, awsRegion)
 }
@@ -533,8 +491,6 @@ func NewRdsClientContext(t testing.TestingT, ctx context.Context, region string)
 }
 
 // NewRdsClient creates an RDS client.
-//
-// Deprecated: Use [NewRdsClientContext] instead.
 func NewRdsClient(t testing.TestingT, region string) *rds.Client {
 	t.Helper()
 
@@ -542,8 +498,6 @@ func NewRdsClient(t testing.TestingT, region string) *rds.Client {
 }
 
 // NewRdsClientE creates an RDS client.
-//
-// Deprecated: Use [NewRdsClientContextE] instead.
 func NewRdsClientE(t testing.TestingT, region string) (*rds.Client, error) {
 	return NewRdsClientContextE(t, context.Background(), region)
 }
@@ -577,8 +531,6 @@ func GetRecommendedRdsInstanceTypeContext(t testing.TestingT, ctx context.Contex
 // GetRecommendedRdsInstanceType takes in a list of RDS instance types (e.g., "db.t2.micro", "db.t3.micro") and returns the
 // first instance type in the list that is available in the given region and for the given database engine type.
 // If none of the instances provided are available for your combination of region and database engine, this function will exit with an error.
-//
-// Deprecated: Use [GetRecommendedRdsInstanceTypeContext] instead.
 func GetRecommendedRdsInstanceType(t testing.TestingT, region string, engine string, engineVersion string, instanceTypeOptions []string) string {
 	t.Helper()
 
@@ -588,8 +540,6 @@ func GetRecommendedRdsInstanceType(t testing.TestingT, region string, engine str
 // GetRecommendedRdsInstanceTypeE takes in a list of RDS instance types (e.g., "db.t2.micro", "db.t3.micro") and returns the
 // first instance type in the list that is available in the given region and for the given database engine type.
 // If none of the instances provided are available for your combination of region and database engine, this function will return an error.
-//
-// Deprecated: Use [GetRecommendedRdsInstanceTypeContextE] instead.
 func GetRecommendedRdsInstanceTypeE(t testing.TestingT, region string, engine string, engineVersion string, instanceTypeOptions []string) (string, error) {
 	return GetRecommendedRdsInstanceTypeContextE(t, context.Background(), region, engine, engineVersion, instanceTypeOptions)
 }
@@ -618,8 +568,6 @@ func GetRecommendedRdsInstanceTypeWithClientContextE(t testing.TestingT, ctx con
 // first instance type in the list that is available in the given region and for the given database engine type.
 // If none of the instances provided are available for your combination of region and database engine, this function will return an error.
 // This function expects an authenticated RDS client from the AWS SDK Go library.
-//
-// Deprecated: Use [GetRecommendedRdsInstanceTypeWithClientContextE] instead.
 func GetRecommendedRdsInstanceTypeWithClientE(t testing.TestingT, rdsClient *rds.Client, engine string, engineVersion string, instanceTypeOptions []string) (string, error) {
 	return GetRecommendedRdsInstanceTypeWithClientContextE(t, context.Background(), rdsClient, engine, engineVersion, instanceTypeOptions)
 }
@@ -685,8 +633,6 @@ func GetValidEngineVersionContext(t testing.TestingT, ctx context.Context, regio
 
 // GetValidEngineVersion returns a string containing a valid RDS engine version for the provided region and engine type.
 // This function will fail the test if no valid engine is found.
-//
-// Deprecated: Use [GetValidEngineVersionContext] instead.
 func GetValidEngineVersion(t testing.TestingT, region string, engine string, majorVersion string) string {
 	t.Helper()
 
@@ -694,45 +640,33 @@ func GetValidEngineVersion(t testing.TestingT, region string, engine string, maj
 }
 
 // GetValidEngineVersionE returns a string containing a valid RDS engine version or an error if no valid version is found.
-//
-// Deprecated: Use [GetValidEngineVersionContextE] instead.
 func GetValidEngineVersionE(t testing.TestingT, region string, engine string, majorVersion string) (string, error) {
 	return GetValidEngineVersionContextE(t, context.Background(), region, engine, majorVersion)
 }
 
-// ParameterForDbInstanceNotFound is an error that occurs when the parameter group specified is not found for the DB instance.
-//
-// Deprecated: Use [ParameterForDBInstanceNotFound] instead.
+// ParameterForDBInstanceNotFound is an error that occurs when the parameter group specified is not found for the DB instance.
 //
 //nolint:staticcheck,revive // preserving existing type name
-type ParameterForDbInstanceNotFound struct {
+type ParameterForDBInstanceNotFound struct {
 	ParameterName string
 	DbInstanceID  string //nolint:staticcheck,revive // preserving existing field name
 	AwsRegion     string
 }
 
-// ParameterForDBInstanceNotFound is an alias for ParameterForDbInstanceNotFound with the correct Go naming convention.
-type ParameterForDBInstanceNotFound = ParameterForDbInstanceNotFound
-
-func (err ParameterForDbInstanceNotFound) Error() string {
+func (err ParameterForDBInstanceNotFound) Error() string {
 	return fmt.Sprintf("Could not find a parameter %s in parameter group of database %s in %s", err.ParameterName, err.DbInstanceID, err.AwsRegion)
 }
 
-// OptionGroupOptionSettingForDbInstanceNotFound is an error that occurs when the option setting specified is not found in the option group of the DB instance.
-//
-// Deprecated: Use [OptionGroupOptionSettingForDBInstanceNotFound] instead.
+// OptionGroupOptionSettingForDBInstanceNotFound is an error that occurs when the option setting specified is not found in the option group of the DB instance.
 //
 //nolint:staticcheck,revive // preserving existing type name
-type OptionGroupOptionSettingForDbInstanceNotFound struct {
+type OptionGroupOptionSettingForDBInstanceNotFound struct {
 	OptionName        string
 	OptionSettingName string
 	DbInstanceID      string //nolint:staticcheck,revive // preserving existing field name
 	AwsRegion         string
 }
 
-// OptionGroupOptionSettingForDBInstanceNotFound is an alias for OptionGroupOptionSettingForDbInstanceNotFound with the correct Go naming convention.
-type OptionGroupOptionSettingForDBInstanceNotFound = OptionGroupOptionSettingForDbInstanceNotFound
-
-func (err OptionGroupOptionSettingForDbInstanceNotFound) Error() string {
+func (err OptionGroupOptionSettingForDBInstanceNotFound) Error() string {
 	return fmt.Sprintf("Could not find a option setting %s in option name %s of database %s in %s", err.OptionName, err.OptionSettingName, err.DbInstanceID, err.AwsRegion)
 }
