@@ -42,49 +42,11 @@ func LoadAPIClientConfigE(configPath string, contextName string) (*restclient.Co
 	return config.ClientConfig()
 }
 
-// LoadApiClientConfigE loads a ClientConfig object from a file path that points to a location on disk containing a
-// kubectl config, with the requested context loaded.
-//
-// Deprecated: Use LoadAPIClientConfigE instead.
-func LoadApiClientConfigE(configPath string, contextName string) (*restclient.Config, error) { //nolint:staticcheck,revive // deprecated
-	return LoadAPIClientConfigE(configPath, contextName)
-}
-
 // DeleteConfigContextE will remove the context specified at the provided name, and remove any clusters and authinfos
 // that are orphaned as a result of it. The config path is either specified in the environment variable KUBECONFIG or at
 // the user's home directory under `.kube/config`.
 func DeleteConfigContextE(t testing.TestingT, contextName string) error {
 	kubeConfigPath, err := GetKubeConfigPathContextE(t,
-
-		// DeleteConfigContextWithPathE will remove the context specified at the provided name, and remove any clusters and
-		// authinfos that are orphaned as a result of it.
-
-		// Load config and get data structure representing config info
-
-		// Check if the context we want to delete actually exists, and if so, delete it.
-
-		// If the removing context is the current context, be sure to set a new one
-
-		// Finally, clean up orphaned clusters and authinfos and then save config
-
-		// setNewContext will pick the alphebetically first available context from the list of contexts in the config to use as
-		// the new current context
-
-		// Sort contextNames and pick the first one
-
-		// RemoveOrphanedClusterAndAuthInfoConfig will remove all configurations related to clusters and users that have no
-		// contexts associated with it
-
-		// GetKubeConfigPathContextE determines which file path to use as the kubectl config path.
-		// The ctx parameter is accepted for API consistency.
-
-		// GetKubeConfigPathContext determines which file path to use as the kubectl config path.
-		// The ctx parameter is accepted for API consistency.
-		// This will fail the test if there is an error.
-
-		// GetKubeConfigPathE determines which file path to use as the kubectl config path
-		//
-		// Deprecated: Use [GetKubeConfigPathContextE] instead.
 
 		context.Background())
 	if err != nil {
