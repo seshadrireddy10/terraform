@@ -139,7 +139,9 @@ func GetVpcById(t testing.TestingT, vpcID string, region string) *Vpc { //nolint
 //
 // Deprecated: Use [GetVpcByIDE] instead.
 func GetVpcByIdE(t testing.TestingT, vpcID string, region string) (*Vpc, error) { //nolint:staticcheck,revive // preserving deprecated function name
-	return GetVpcByIDE(t, vpcID, region)
+	return GetVpcByIDContextE(t, context.Background(),
+
+		vpcID, region)
 }
 
 // GetVpcsContextE fetches information about VPCs from given regions limited by filters

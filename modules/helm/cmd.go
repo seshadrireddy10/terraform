@@ -68,14 +68,37 @@ func getValuesArgsE(options *Options, args ...string) ([]string, error) {
 	args = append(args, FormatSetValuesAsArgs(options.SetStrValues, "--set-string")...)
 	args = append(args, FormatSetValuesAsArgs(mergeSetJSONValues(options), "--set-json")...)
 
-	valuesFilesArgs, err := FormatValuesFilesAsArgsE(options.ValuesFiles)
+	valuesFilesArgs, err := FormatValuesFilesAsArgsContextE(context.Background(),
+
+		options.ValuesFiles)
 	if err != nil {
 		return args, err
 	}
 
 	args = append(args, valuesFilesArgs...)
 
-	setFilesArgs, err := FormatSetFilesAsArgsE(options.SetFiles)
+	setFilesArgs, err := FormatSetFilesAsArgsContextE(
+
+		// RunHelmCommandAndGetOutputE runs helm with the given arguments and options and returns combined, interleaved
+		// stdout/stderr.
+		//
+		// Deprecated: Use [RunHelmCommandAndGetOutputContextE] instead.
+
+		// RunHelmCommandAndGetOutputContextE runs helm with the given arguments and options and returns combined, interleaved
+		// stdout/stderr. The ctx parameter supports cancellation and timeouts.
+
+		// RunHelmCommandAndGetStdOutE runs helm with the given arguments and options and returns stdout.
+		//
+		// Deprecated: Use [RunHelmCommandAndGetStdOutContextE] instead.
+
+		// RunHelmCommandAndGetStdOutContextE runs helm with the given arguments and options and returns stdout. The ctx
+		// parameter supports cancellation and timeouts.
+
+		// RunHelmCommandAndGetStdOutErrE runs helm with the given arguments and options and returns stdout and stderr
+		// separately.
+		//
+		// Deprecated: Use [RunHelmCommandAndGetStdOutErrContextE] instead.
+		context.Background(), options.SetFiles)
 	if err != nil {
 		return args, err
 	}
@@ -85,41 +108,26 @@ func getValuesArgsE(options *Options, args ...string) ([]string, error) {
 	return args, nil
 }
 
-// RunHelmCommandAndGetOutputE runs helm with the given arguments and options and returns combined, interleaved
-// stdout/stderr.
-//
-// Deprecated: Use [RunHelmCommandAndGetOutputContextE] instead.
 func RunHelmCommandAndGetOutputE(t testing.TestingT, options *Options, cmd string, additionalArgs ...string) (string, error) {
 	return RunHelmCommandAndGetOutputContextE(t, context.Background(), options, cmd, additionalArgs...)
 }
 
-// RunHelmCommandAndGetOutputContextE runs helm with the given arguments and options and returns combined, interleaved
-// stdout/stderr. The ctx parameter supports cancellation and timeouts.
 func RunHelmCommandAndGetOutputContextE(t testing.TestingT, ctx context.Context, options *Options, cmd string, additionalArgs ...string) (string, error) {
 	helmCmd := PrepareHelmCommand(options, cmd, additionalArgs...)
 
 	return shell.RunCommandContextAndGetOutputE(t, ctx, helmCmd)
 }
 
-// RunHelmCommandAndGetStdOutE runs helm with the given arguments and options and returns stdout.
-//
-// Deprecated: Use [RunHelmCommandAndGetStdOutContextE] instead.
 func RunHelmCommandAndGetStdOutE(t testing.TestingT, options *Options, cmd string, additionalArgs ...string) (string, error) {
 	return RunHelmCommandAndGetStdOutContextE(t, context.Background(), options, cmd, additionalArgs...)
 }
 
-// RunHelmCommandAndGetStdOutContextE runs helm with the given arguments and options and returns stdout. The ctx
-// parameter supports cancellation and timeouts.
 func RunHelmCommandAndGetStdOutContextE(t testing.TestingT, ctx context.Context, options *Options, cmd string, additionalArgs ...string) (string, error) {
 	helmCmd := PrepareHelmCommand(options, cmd, additionalArgs...)
 
 	return shell.RunCommandContextAndGetStdOutE(t, ctx, helmCmd)
 }
 
-// RunHelmCommandAndGetStdOutErrE runs helm with the given arguments and options and returns stdout and stderr
-// separately.
-//
-// Deprecated: Use [RunHelmCommandAndGetStdOutErrContextE] instead.
 func RunHelmCommandAndGetStdOutErrE(t testing.TestingT, options *Options, cmd string, additionalArgs ...string) (string, string, error) {
 	return RunHelmCommandAndGetStdOutErrContextE(t, context.Background(), options, cmd, additionalArgs...)
 }

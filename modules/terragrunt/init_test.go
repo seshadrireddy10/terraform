@@ -1,6 +1,7 @@
 package terragrunt_test
 
 import (
+	"context"
 	"path/filepath"
 	"testing"
 
@@ -16,12 +17,19 @@ func TestInit(t *testing.T) {
 		"testdata/terragrunt-no-error", t.Name())
 	require.NoError(t, err)
 
-	out := terragrunt.Init(t, &terragrunt.Options{
-		TerragruntDir:    testFolder,
-		TerragruntBinary: "terragrunt",
-		TerraformArgs:    []string{"-upgrade=true"},
-	})
-	// Check for common success indicator (works with both Terraform and OpenTofu)
+	out := terragrunt.InitContext(t,
+
+		// Check for common success indicator (works with both Terraform and OpenTofu)
+
+		// Common terraform init flag
+
+		// Check for common success indicator (works with both Terraform and OpenTofu)
+		context.Background(), &terragrunt.Options{
+			TerragruntDir:    testFolder,
+			TerragruntBinary: "terragrunt",
+			TerraformArgs:    []string{"-upgrade=true"},
+		})
+
 	require.Contains(t, out, "successfully initialized")
 }
 
@@ -32,29 +40,34 @@ func TestInitE(t *testing.T) {
 		"testdata/terragrunt-no-error", t.Name())
 	require.NoError(t, err)
 
-	out, err := terragrunt.InitE(t, &terragrunt.Options{
-		TerragruntDir:    testFolder,
-		TerragruntBinary: "terragrunt",
-		TerraformArgs:    []string{"-upgrade=true"}, // Common terraform init flag
-	})
+	out, err := terragrunt.InitContextE(t,
+
+		// Test error handling when tg.hcl has invalid HCL syntax
+		context.Background(), &terragrunt.Options{
+			TerragruntDir:    testFolder,
+			TerragruntBinary: "terragrunt",
+			TerraformArgs:    []string{"-upgrade=true"},
+		})
 	require.NoError(t, err)
-	// Check for common success indicator (works with both Terraform and OpenTofu)
+
 	require.Contains(t, out, "successfully initialized")
 }
 
 func TestInitWithInvalidConfig(t *testing.T) {
 	t.Parallel()
-	// Test error handling when tg.hcl has invalid HCL syntax
+
 	testFolder, err := files.CopyTerraformFolderToTemp(
 		"testdata/terragrunt-stack-init-error", t.Name())
 	require.NoError(t, err)
 
 	// This should fail due to invalid HCL syntax in tg.hcl
-	_, err = terragrunt.InitE(t, &terragrunt.Options{
-		TerragruntDir:    testFolder,
-		TerragruntBinary: "terragrunt",
-		TerraformArgs:    []string{"-upgrade=true"}, // Common terraform init flag
-	})
+	_, err = terragrunt.InitContextE(t, context.Background(),
+
+		&terragrunt.Options{
+			TerragruntDir:    testFolder,
+			TerragruntBinary: "terragrunt",
+			TerraformArgs:    []string{"-upgrade=true"}, // Common terraform init flag
+		})
 	require.Error(t, err)
 	// The error should contain information about the HCL parsing error
 	require.Contains(t, err.Error(), "Missing expression")
@@ -75,7 +88,9 @@ func TestInitWithBothArgTypes(t *testing.T) {
 		TerraformArgs:    []string{"-upgrade"},
 	}
 
-	output, err := terragrunt.InitE(t, options)
+	output, err := terragrunt.InitContextE(t, context.Background(),
+
+		options)
 	require.NoError(t, err)
 	// Verify TerragruntArgs: no info logs
 	require.NotContains(t, output, "level=info")

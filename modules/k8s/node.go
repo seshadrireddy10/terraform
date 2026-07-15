@@ -233,14 +233,17 @@ func AreAllNodesReadyContextE(t testing.TestingT, ctx context.Context, options *
 //
 // Deprecated: Use [AreAllNodesReadyContextE] instead.
 func AreAllNodesReady(t testing.TestingT, options *KubectlOptions) bool {
-	nodesReady, _ := AreAllNodesReadyE(t, options)
+	nodesReady, _ := AreAllNodesReadyContextE(t,
+
+		// AreAllNodesReadyE checks if all nodes are ready in the Kubernetes cluster targeted by the current config context. If
+		// false, returns an error indicating the reason.
+		//
+		// Deprecated: Use [AreAllNodesReadyContextE] instead.
+
+		context.Background(), options)
 	return nodesReady
 }
 
-// AreAllNodesReadyE checks if all nodes are ready in the Kubernetes cluster targeted by the current config context. If
-// false, returns an error indicating the reason.
-//
-// Deprecated: Use [AreAllNodesReadyContextE] instead.
 func AreAllNodesReadyE(t testing.TestingT, options *KubectlOptions) (bool, error) {
 	return AreAllNodesReadyContextE(t, context.Background(), options)
 }

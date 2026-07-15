@@ -9,6 +9,7 @@
 package helm_test
 
 import (
+	"context"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -59,7 +60,7 @@ func TestRemoteChartRender(t *testing.T) {
 
 	// Run RenderTemplate to render the template and capture the output. Note that we use the version without `E`, since
 	// we want to assert that the template renders without any errors.
-	output := helm.RenderRemoteTemplate(t, options, remoteChartSource, releaseName, []string{"templates/deployment.yaml"})
+	output := helm.RenderRemoteTemplateContext(t, context.Background(), options, remoteChartSource, releaseName, []string{"templates/deployment.yaml"})
 
 	// Now we use kubernetes/client-go library to render the template output into the Deployment struct. This will
 	// ensure the Deployment resource is rendered correctly.
@@ -97,17 +98,34 @@ func TestRemoteChartRenderDiff(t *testing.T) {
 		SnapshotPath: initialSnapshot,
 	}
 	// diff in: spec.initContainers.preserve-logs-symlinks.imag, spec.containers.nginx.image, tls certificates
-	require.Equal(t, 4, helm.DiffAgainstSnapshot(t, options, output, "nginx"))
+	require.Equal(t, 4, helm.DiffAgainstSnapshotContext(t,
+
+		// render chart dump and return the rendered output
+
+		// need to set a fix name for the namespace, so it is not flag as a difference
+
+		// Run RenderTemplate to render the template and capture the output. Note that we use the version without `E`, since
+		// we want to assert that the template renders without any errors.
+
+		// Now we use kubernetes/client-go library to render the template output into the Deployment struct. This will
+		// ensure the Deployment resource is rendered correctly.
+
+		// Verify the namespace matches the expected supplied namespace.
+
+		// write chart manifest to a local filesystem directory
+
+		// overwrite for equality check
+
+		context.Background(), options, output, "nginx"))
 }
 
-// render chart dump and return the rendered output
 func renderChartDump(t *testing.T, remoteChartVersion, snapshotDir string) string {
 	t.Helper()
 
 	const (
 		remoteChartSource = "https://charts.bitnami.com/bitnami"
 		remoteChartName   = "nginx"
-		// need to set a fix name for the namespace, so it is not flag as a difference
+
 		namespaceName = "dump-ns"
 	)
 
@@ -124,24 +142,20 @@ func renderChartDump(t *testing.T, remoteChartVersion, snapshotDir string) strin
 		Version:        remoteChartVersion,
 	}
 
-	// Run RenderTemplate to render the template and capture the output. Note that we use the version without `E`, since
-	// we want to assert that the template renders without any errors.
-	output := helm.RenderRemoteTemplate(t, options, remoteChartSource, releaseName, []string{})
+	output := helm.RenderRemoteTemplateContext(t, context.Background(), options, remoteChartSource, releaseName, []string{})
 
-	// Now we use kubernetes/client-go library to render the template output into the Deployment struct. This will
-	// ensure the Deployment resource is rendered correctly.
 	var deployment appsv1.Deployment
 	helm.UnmarshalK8SYaml(t, output, &deployment)
 
-	// Verify the namespace matches the expected supplied namespace.
 	require.Equal(t, namespaceName, deployment.Namespace)
 
-	// write chart manifest to a local filesystem directory
 	options = &helm.Options{
 		Logger:       logger.Default,
 		SnapshotPath: snapshotDir,
 	}
-	helm.UpdateSnapshot(t, options, output, releaseName)
+	helm.UpdateSnapshotContext(t,
+
+		context.Background(), options, output, releaseName)
 
 	return output
 }
@@ -172,7 +186,6 @@ func TestUnmarshall(t *testing.T) {
 			assert.Equal(t, "nginx-deployment-1", deployment[0].Name)
 			assert.Equal(t, "nginx-deployment-2", deployment[1].Name)
 
-			// overwrite for equality check
 			deployment[1].Name = deployment[0].Name
 			assert.Equal(t, deployment[0], deployment[1])
 		}
@@ -211,7 +224,7 @@ func TestRenderWarning(t *testing.T) {
 	chart, err := filepath.Abs("testdata/deprecated-chart")
 	require.NoError(t, err)
 
-	stdout, stderr, err := helm.RenderTemplateAndGetStdOutErrE(t, &helm.Options{}, chart, "test", nil)
+	stdout, stderr, err := helm.RenderTemplateAndGetStdOutErrContextE(t, context.Background(), &helm.Options{}, chart, "test", nil)
 	require.NoError(t, err)
 
 	assert.Contains(t, stderr, "WARNING:")
@@ -227,7 +240,7 @@ func TestRenderMultipleManifests(t *testing.T) {
 	chart, err := filepath.Abs("testdata/multiple-manifests")
 	require.NoError(t, err)
 
-	out := helm.RenderTemplate(t, &helm.Options{}, chart, "test", []string{})
+	out := helm.RenderTemplateContext(t, context.Background(), &helm.Options{}, chart, "test", []string{})
 
 	var configs []corev1.ConfigMap
 	helm.UnmarshalK8SYamlsE(t, out, &configs, func(v corev1.ConfigMap) bool {

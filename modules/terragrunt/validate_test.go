@@ -1,6 +1,7 @@
 package terragrunt_test
 
 import (
+	"context"
 	"testing"
 
 	"github.com/gruntwork-io/terratest/modules/core/v2/files"
@@ -14,10 +15,12 @@ func TestValidateAll(t *testing.T) {
 	testFolder, err := files.CopyTerragruntFolderToTemp("testdata/terragrunt-multi-plan", t.Name())
 	require.NoError(t, err)
 
-	terragrunt.ValidateAll(t, &terragrunt.Options{
-		TerragruntDir:    testFolder,
-		TerragruntBinary: "terragrunt",
-	})
+	terragrunt.ValidateAllContext(t,
+
+		context.Background(), &terragrunt.Options{
+			TerragruntDir:    testFolder,
+			TerragruntBinary: "terragrunt",
+		})
 }
 
 func TestValidate(t *testing.T) {
@@ -26,10 +29,12 @@ func TestValidate(t *testing.T) {
 	testFolder, err := files.CopyTerragruntFolderToTemp("testdata/terragrunt-no-error", t.Name())
 	require.NoError(t, err)
 
-	terragrunt.Validate(t, &terragrunt.Options{
-		TerragruntDir:    testFolder,
-		TerragruntBinary: "terragrunt",
-	})
+	terragrunt.ValidateContext(t,
+
+		context.Background(), &terragrunt.Options{
+			TerragruntDir:    testFolder,
+			TerragruntBinary: "terragrunt",
+		})
 }
 
 func TestInitAndValidate(t *testing.T) {
@@ -38,9 +43,11 @@ func TestInitAndValidate(t *testing.T) {
 	testFolder, err := files.CopyTerragruntFolderToTemp("testdata/terragrunt-no-error", t.Name())
 	require.NoError(t, err)
 
-	out := terragrunt.InitAndValidate(t, &terragrunt.Options{
-		TerragruntDir:    testFolder,
-		TerragruntBinary: "terragrunt",
-	})
+	out := terragrunt.InitAndValidateContext(t,
+
+		context.Background(), &terragrunt.Options{
+			TerragruntDir:    testFolder,
+			TerragruntBinary: "terragrunt",
+		})
 	require.NotEmpty(t, out)
 }

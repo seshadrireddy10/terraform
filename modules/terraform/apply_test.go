@@ -1,6 +1,7 @@
 package terraform_test
 
 import (
+	"context"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -22,7 +23,9 @@ func TestApplyNoError(t *testing.T) {
 		NoColor:      true,
 	})
 
-	out := terraform.InitAndApply(t, options)
+	out := terraform.InitAndApplyContext(t, context.Background(),
+
+		options)
 
 	require.Contains(t, out, "Hello, World")
 
@@ -40,7 +43,9 @@ func TestApplyWithErrorNoRetry(t *testing.T) {
 		TerraformDir: testFolder,
 	})
 
-	out, err := terraform.InitAndApplyE(t, options)
+	out, err := terraform.InitAndApplyContextE(t, context.Background(),
+
+		options)
 
 	require.Error(t, err)
 	require.Contains(t, out, "This is the first run, exiting with an error")
@@ -60,7 +65,9 @@ func TestApplyWithErrorWithRetry(t *testing.T) {
 		},
 	})
 
-	out := terraform.InitAndApply(t, options)
+	out := terraform.InitAndApplyContext(t, context.Background(),
+
+		options)
 
 	require.Contains(t, out, "This is the first run, exiting with an error")
 }
@@ -122,7 +129,9 @@ func TestApplyWithWarning(t *testing.T) {
 				WarningsAsErrors: scenario.warnings,
 			})
 
-			out, err := terraform.InitAndApplyE(t, options)
+			out, err := terraform.InitAndApplyContextE(t, context.Background(),
+
+				options)
 			if scenario.isError {
 				require.Error(t, err)
 			} else {
@@ -145,7 +154,17 @@ func TestIdempotentNoChanges(t *testing.T) {
 		NoColor:      true,
 	})
 
-	terraform.InitAndApplyAndIdempotentE(t, options)
+	terraform.InitAndApplyAndIdempotentContextE(t,
+
+		//nolint:paralleltest // test depends on precise timing and must run serially
+		// This test depends on precise timing of the concurrent parallel calls in terraform, so we need to run this test
+		// serially by itself so that other concurrent test runs won't influence the timing.
+
+		// Run the first time with parallelism set to 5 and it should take about 5 seconds (plus or minus 10 seconds to
+		// account for other CPU hogging stuff)
+
+		// Run the second time with parallelism set to 1 and it should take at least 25 seconds
+		context.Background(), options)
 }
 
 func TestIdempotentWithChanges(t *testing.T) {
@@ -159,16 +178,17 @@ func TestIdempotentWithChanges(t *testing.T) {
 		NoColor:      true,
 	})
 
-	out, err := terraform.InitAndApplyAndIdempotentE(t, options)
+	out, err := terraform.InitAndApplyAndIdempotentContextE(t,
+
+		context.Background(), options)
 
 	require.NotEmpty(t, out)
 	require.Error(t, err)
 	require.EqualError(t, err, "terraform configuration not idempotent")
 }
 
-func TestParallelism(t *testing.T) { //nolint:paralleltest // test depends on precise timing and must run serially
-	// This test depends on precise timing of the concurrent parallel calls in terraform, so we need to run this test
-	// serially by itself so that other concurrent test runs won't influence the timing.
+func TestParallelism(t *testing.T) {
+
 	testFolder, err := files.CopyTerraformFolderToTemp("../../test/fixtures/terraform-parallelism", t.Name())
 	require.NoError(t, err)
 
@@ -177,23 +197,26 @@ func TestParallelism(t *testing.T) { //nolint:paralleltest // test depends on pr
 		NoColor:      true,
 	})
 
-	terraform.Init(t, options)
+	terraform.InitContext(t, context.Background(),
 
-	// Run the first time with parallelism set to 5 and it should take about 5 seconds (plus or minus 10 seconds to
-	// account for other CPU hogging stuff)
+		options)
+
 	options.Parallelism = 5
 	start := time.Now()
 
-	terraform.Apply(t, options)
+	terraform.ApplyContext(t, context.Background(),
+
+		options)
 
 	end := time.Now()
 	require.WithinDuration(t, end, start, 15*time.Second)
 
-	// Run the second time with parallelism set to 1 and it should take at least 25 seconds
 	options.Parallelism = 1
 	start = time.Now()
 
-	terraform.Apply(t, options)
+	terraform.ApplyContext(t, context.Background(),
+
+		options)
 
 	end = time.Now()
 	duration := end.Sub(start)
@@ -217,11 +240,15 @@ func TestApplyWithPlanFile(t *testing.T) {
 		PlanFilePath: planFilePath,
 	}
 
-	_, err = terraform.InitAndPlanE(t, options)
+	_, err = terraform.InitAndPlanContextE(t, context.Background(),
+
+		options)
 	require.NoError(t, err)
 	require.FileExists(t, planFilePath, "Plan file was not saved to expected location:", planFilePath)
 
-	out, err := terraform.ApplyE(t, options)
+	out, err := terraform.ApplyContextE(t, context.Background(),
+
+		options)
 	require.NoError(t, err)
 	require.Contains(t, out, "1 added, 0 changed, 0 destroyed.")
 	require.NotRegexp(t, `\[\d*m`, out, "Output should not contain color escape codes")

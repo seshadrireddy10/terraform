@@ -1,6 +1,7 @@
 package terragrunt_test
 
 import (
+	"context"
 	"testing"
 
 	"github.com/gruntwork-io/terratest/modules/core/v2/files"
@@ -19,9 +20,15 @@ func TestApplyAll(t *testing.T) {
 		TerragruntBinary: "terragrunt",
 	}
 
-	defer terragrunt.DestroyAll(t, options)
+	defer terragrunt.DestroyAllContext(t,
 
-	out := terragrunt.ApplyAll(t, options)
+		context.Background(), options)
+
+	out := terragrunt.ApplyAllContext(t,
+
+		// TestInitAndApplyE_InitFailure verifies that when init fails, apply is skipped
+		// and the init error is propagated.
+		context.Background(), options)
 	require.Contains(t, out, "Hello, World")
 }
 
@@ -36,9 +43,13 @@ func TestApply(t *testing.T) {
 		TerragruntBinary: "terragrunt",
 	}
 
-	defer terragrunt.Destroy(t, options)
+	defer terragrunt.DestroyContext(t,
 
-	out := terragrunt.Apply(t, options)
+		context.Background(), options)
+
+	out := terragrunt.ApplyContext(t,
+
+		context.Background(), options)
 	require.Contains(t, out, "Hello, World")
 }
 
@@ -53,14 +64,16 @@ func TestInitAndApply(t *testing.T) {
 		TerragruntBinary: "terragrunt",
 	}
 
-	defer terragrunt.Destroy(t, options)
+	defer terragrunt.DestroyContext(t,
 
-	out := terragrunt.InitAndApply(t, options)
+		context.Background(), options)
+
+	out := terragrunt.InitAndApplyContext(t,
+
+		context.Background(), options)
 	require.Contains(t, out, "Hello, World")
 }
 
-// TestInitAndApplyE_InitFailure verifies that when init fails, apply is skipped
-// and the init error is propagated.
 func TestInitAndApplyE_InitFailure(t *testing.T) {
 	t.Parallel()
 
@@ -73,7 +86,9 @@ func TestInitAndApplyE_InitFailure(t *testing.T) {
 		TerragruntBinary: "terragrunt",
 	}
 
-	out, err := terragrunt.InitAndApplyE(t, options)
+	out, err := terragrunt.InitAndApplyContextE(t,
+
+		context.Background(), options)
 	require.Error(t, err, "InitAndApplyE should propagate init failure")
 	require.Empty(t, out, "Output should be empty when init fails")
 	require.Contains(t, err.Error(), "Missing expression",

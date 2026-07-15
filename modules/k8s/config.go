@@ -54,7 +54,39 @@ func LoadApiClientConfigE(configPath string, contextName string) (*restclient.Co
 // that are orphaned as a result of it. The config path is either specified in the environment variable KUBECONFIG or at
 // the user's home directory under `.kube/config`.
 func DeleteConfigContextE(t testing.TestingT, contextName string) error {
-	kubeConfigPath, err := GetKubeConfigPathE(t)
+	kubeConfigPath, err := GetKubeConfigPathContextE(t,
+
+		// DeleteConfigContextWithPathE will remove the context specified at the provided name, and remove any clusters and
+		// authinfos that are orphaned as a result of it.
+
+		// Load config and get data structure representing config info
+
+		// Check if the context we want to delete actually exists, and if so, delete it.
+
+		// If the removing context is the current context, be sure to set a new one
+
+		// Finally, clean up orphaned clusters and authinfos and then save config
+
+		// setNewContext will pick the alphebetically first available context from the list of contexts in the config to use as
+		// the new current context
+
+		// Sort contextNames and pick the first one
+
+		// RemoveOrphanedClusterAndAuthInfoConfig will remove all configurations related to clusters and users that have no
+		// contexts associated with it
+
+		// GetKubeConfigPathContextE determines which file path to use as the kubectl config path.
+		// The ctx parameter is accepted for API consistency.
+
+		// GetKubeConfigPathContext determines which file path to use as the kubectl config path.
+		// The ctx parameter is accepted for API consistency.
+		// This will fail the test if there is an error.
+
+		// GetKubeConfigPathE determines which file path to use as the kubectl config path
+		//
+		// Deprecated: Use [GetKubeConfigPathContextE] instead.
+
+		context.Background())
 	if err != nil {
 		return err
 	}
@@ -62,12 +94,9 @@ func DeleteConfigContextE(t testing.TestingT, contextName string) error {
 	return DeleteConfigContextWithPathE(t, kubeConfigPath, contextName)
 }
 
-// DeleteConfigContextWithPathE will remove the context specified at the provided name, and remove any clusters and
-// authinfos that are orphaned as a result of it.
 func DeleteConfigContextWithPathE(t testing.TestingT, kubeConfigPath string, contextName string) error {
 	logger.Default.Logf(t, "Removing kubectl config context %s from config at path %s", contextName, kubeConfigPath)
 
-	// Load config and get data structure representing config info
 	config := LoadConfigFromPath(kubeConfigPath)
 
 	rawConfig, err := config.RawConfig()
@@ -75,7 +104,6 @@ func DeleteConfigContextWithPathE(t testing.TestingT, kubeConfigPath string, con
 		return err
 	}
 
-	// Check if the context we want to delete actually exists, and if so, delete it.
 	_, ok := rawConfig.Contexts[contextName]
 	if !ok {
 		logger.Default.Logf(t, "WARNING: Could not find context %s from config at path %s", contextName, kubeConfigPath)
@@ -84,14 +112,12 @@ func DeleteConfigContextWithPathE(t testing.TestingT, kubeConfigPath string, con
 
 	delete(rawConfig.Contexts, contextName)
 
-	// If the removing context is the current context, be sure to set a new one
 	if contextName == rawConfig.CurrentContext {
 		if err := setNewContext(&rawConfig); err != nil {
 			return err
 		}
 	}
 
-	// Finally, clean up orphaned clusters and authinfos and then save config
 	RemoveOrphanedClusterAndAuthInfoConfig(&rawConfig)
 
 	if err := clientcmd.ModifyConfig(config.ConfigAccess(), rawConfig, false); err != nil {
@@ -107,10 +133,8 @@ func DeleteConfigContextWithPathE(t testing.TestingT, kubeConfigPath string, con
 	return nil
 }
 
-// setNewContext will pick the alphebetically first available context from the list of contexts in the config to use as
-// the new current context
 func setNewContext(config *api.Config) error {
-	// Sort contextNames and pick the first one
+
 	contextNames := make([]string, 0, len(config.Contexts))
 	for name := range config.Contexts {
 		contextNames = append(contextNames, name)
@@ -127,8 +151,6 @@ func setNewContext(config *api.Config) error {
 	return nil
 }
 
-// RemoveOrphanedClusterAndAuthInfoConfig will remove all configurations related to clusters and users that have no
-// contexts associated with it
 func RemoveOrphanedClusterAndAuthInfoConfig(config *api.Config) {
 	newAuthInfos := map[string]*api.AuthInfo{}
 
@@ -142,8 +164,6 @@ func RemoveOrphanedClusterAndAuthInfoConfig(config *api.Config) {
 	config.Clusters = newClusters
 }
 
-// GetKubeConfigPathContextE determines which file path to use as the kubectl config path.
-// The ctx parameter is accepted for API consistency.
 func GetKubeConfigPathContextE(t testing.TestingT, ctx context.Context) (string, error) {
 	kubeConfigPath := os.Getenv("KUBECONFIG")
 	if kubeConfigPath == "" {
@@ -158,9 +178,6 @@ func GetKubeConfigPathContextE(t testing.TestingT, ctx context.Context) (string,
 	return kubeConfigPath, nil
 }
 
-// GetKubeConfigPathContext determines which file path to use as the kubectl config path.
-// The ctx parameter is accepted for API consistency.
-// This will fail the test if there is an error.
 func GetKubeConfigPathContext(t testing.TestingT, ctx context.Context) string {
 	t.Helper()
 	path, err := GetKubeConfigPathContextE(t, ctx)
@@ -169,9 +186,6 @@ func GetKubeConfigPathContext(t testing.TestingT, ctx context.Context) string {
 	return path
 }
 
-// GetKubeConfigPathE determines which file path to use as the kubectl config path
-//
-// Deprecated: Use [GetKubeConfigPathContextE] instead.
 func GetKubeConfigPathE(t testing.TestingT) (string, error) {
 	return GetKubeConfigPathContextE(t, context.Background())
 }

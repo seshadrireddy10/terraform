@@ -1,6 +1,7 @@
 package terraform_test
 
 import (
+	"context"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -21,7 +22,21 @@ func TestInitAndPlanWithError(t *testing.T) {
 		TerraformDir: testFolder,
 	}
 
-	_, err = terraform.InitAndPlanE(t, options)
+	_, err = terraform.InitAndPlanContextE(t,
+
+		// In Terraform 0.12 and below, if there were no resources to create, update, or destroy, 'plan' command would
+		// report "No changes. Infrastructure is up-to-date." However, with 0.13 and above, if the Terraform configuration
+		// has never been applied at all, 'plan' always shows changes. So we have to run 'apply' first, and can then
+		// check that 'plan' returns the message we expect.
+
+		// clean output to be consistent in checks
+
+		// In Terraform 0.12 and below, if there were no resources to create, update, or destroy, the -detailed-exitcode
+		// would return a code of 0. However, with 0.13 and above, if the Terraform configuration has never been applied
+		// at all, -detailed-exitcode always returns an exit code of 2. So we have to run 'apply' first, and can then
+		// check that 'plan' returns the exit code we expect.
+
+		context.Background(), options)
 	require.Error(t, err)
 }
 
@@ -35,13 +50,13 @@ func TestInitAndPlanWithNoError(t *testing.T) {
 		TerraformDir: testFolder,
 	}
 
-	// In Terraform 0.12 and below, if there were no resources to create, update, or destroy, 'plan' command would
-	// report "No changes. Infrastructure is up-to-date." However, with 0.13 and above, if the Terraform configuration
-	// has never been applied at all, 'plan' always shows changes. So we have to run 'apply' first, and can then
-	// check that 'plan' returns the message we expect.
-	terraform.InitAndApply(t, options)
+	terraform.InitAndApplyContext(t, context.Background(),
 
-	out, err := terraform.PlanE(t, options)
+		options)
+
+	out, err := terraform.PlanContextE(t,
+
+		context.Background(), options)
 	require.NoError(t, err)
 	require.Contains(t, out, "No changes.")
 }
@@ -59,7 +74,9 @@ func TestInitAndPlanWithOutput(t *testing.T) {
 		},
 	}
 
-	out, err := terraform.InitAndPlanE(t, options)
+	out, err := terraform.InitAndPlanContextE(t,
+
+		context.Background(), options)
 	require.NoError(t, err)
 	require.Contains(t, out, "1 to add, 0 to change, 0 to destroy.")
 }
@@ -80,10 +97,11 @@ func TestInitAndPlanWithPlanFile(t *testing.T) {
 		PlanFilePath: planFilePath,
 	}
 
-	out, err := terraform.InitAndPlanE(t, options)
+	out, err := terraform.InitAndPlanContextE(t,
+
+		context.Background(), options)
 	require.NoError(t, err)
 
-	// clean output to be consistent in checks
 	out = strings.ReplaceAll(out, "\n", "")
 	assert.Contains(t, out, "1 to add, 0 to change, 0 to destroy.")
 	assert.Contains(t, out, "Saved the plan to:"+planFilePath)
@@ -103,7 +121,9 @@ func TestInitAndPlanAndShowWithStructNoLogTempPlanFile(t *testing.T) {
 		},
 	}
 
-	planStruct := terraform.InitAndPlanAndShowWithStructNoLogTempPlanFile(t, options)
+	planStruct := terraform.InitAndPlanAndShowWithStructNoLogTempPlanFileContext(t,
+
+		context.Background(), options)
 	assert.Len(t, planStruct.ResourceChangesMap, 1)
 }
 
@@ -117,13 +137,13 @@ func TestPlanWithExitCodeWithNoChanges(t *testing.T) {
 		TerraformDir: testFolder,
 	}
 
-	// In Terraform 0.12 and below, if there were no resources to create, update, or destroy, the -detailed-exitcode
-	// would return a code of 0. However, with 0.13 and above, if the Terraform configuration has never been applied
-	// at all, -detailed-exitcode always returns an exit code of 2. So we have to run 'apply' first, and can then
-	// check that 'plan' returns the exit code we expect.
-	terraform.InitAndApply(t, options)
+	terraform.InitAndApplyContext(t, context.Background(),
 
-	exitCode := terraform.PlanExitCode(t, options)
+		options)
+
+	exitCode := terraform.PlanExitCodeContext(t,
+
+		context.Background(), options)
 	require.Equal(t, terraform.DefaultSuccessExitCode, exitCode)
 }
 
@@ -140,7 +160,9 @@ func TestPlanWithExitCodeWithChanges(t *testing.T) {
 		},
 	}
 
-	exitCode := terraform.InitAndPlanWithExitCode(t, options)
+	exitCode := terraform.InitAndPlanWithExitCodeContext(t,
+
+		context.Background(), options)
 	require.Equal(t, terraform.TerraformPlanChangesPresentExitCode, exitCode)
 }
 
@@ -154,7 +176,9 @@ func TestPlanWithExitCodeWithFailure(t *testing.T) {
 		TerraformDir: testFolder,
 	}
 
-	exitCode, getExitCodeErr := terraform.InitAndPlanWithExitCodeE(t, options)
+	exitCode, getExitCodeErr := terraform.InitAndPlanWithExitCodeContextE(t,
+
+		context.Background(), options)
 	require.NoError(t, getExitCodeErr)
 	require.Equal(t, 1, exitCode)
 }

@@ -1,6 +1,7 @@
 package terragrunt_test
 
 import (
+	"context"
 	"testing"
 
 	"github.com/gruntwork-io/terratest/modules/core/v2/files"
@@ -20,10 +21,17 @@ func TestPlanAllExitCode(t *testing.T) {
 		TerragruntBinary: "terragrunt",
 	}
 
-	defer terragrunt.DestroyAll(t, options)
+	defer terragrunt.DestroyAllContext(t,
 
-	terragrunt.ApplyAll(t, options)
-	exitCode := terragrunt.PlanAllExitCode(t, options)
+		context.Background(), options)
+
+	terragrunt.ApplyAllContext(t,
+
+		// Apply first so plan shows no changes (exit code 0)
+		context.Background(), options)
+	exitCode := terragrunt.PlanAllExitCodeContext(t,
+
+		context.Background(), options)
 	require.Equal(t, 0, exitCode)
 }
 
@@ -38,7 +46,12 @@ func TestPlan(t *testing.T) {
 		TerragruntBinary: "terragrunt",
 	}
 
-	out := terragrunt.Plan(t, options)
+	out := terragrunt.PlanContext(t,
+
+		// GetExitCodeForRunCommandError was unable to determine the exit code correctly
+
+		// since there is no state file we expect `2` to be the success exit code
+		context.Background(), options)
 	require.NotEmpty(t, out)
 }
 
@@ -53,11 +66,17 @@ func TestPlanExitCode(t *testing.T) {
 		TerragruntBinary: "terragrunt",
 	}
 
-	// Apply first so plan shows no changes (exit code 0)
-	terragrunt.Apply(t, options)
-	defer terragrunt.Destroy(t, options)
+	terragrunt.ApplyContext(t,
 
-	exitCode := terragrunt.PlanExitCode(t, options)
+		// since there is a state file we expect `0` to be the success exit code
+		context.Background(), options)
+	defer terragrunt.DestroyContext(t,
+
+		context.Background(), options)
+
+	exitCode := terragrunt.PlanExitCodeContext(t,
+
+		context.Background(), options)
 	assert.Equal(t, 0, exitCode)
 }
 
@@ -72,7 +91,9 @@ func TestInitAndPlan(t *testing.T) {
 		TerragruntBinary: "terragrunt",
 	}
 
-	out := terragrunt.InitAndPlan(t, options)
+	out := terragrunt.InitAndPlanContext(t,
+
+		context.Background(), options)
 	require.NotEmpty(t, out)
 }
 
@@ -87,8 +108,10 @@ func TestPlanAllWithError(t *testing.T) {
 		TerragruntBinary: "terragrunt",
 	}
 
-	getExitCode, errExitCode := terragrunt.PlanAllExitCodeE(t, options)
-	// GetExitCodeForRunCommandError was unable to determine the exit code correctly
+	getExitCode, errExitCode := terragrunt.PlanAllExitCodeContextE(t, context.Background(),
+
+		options)
+
 	require.NoError(t, errExitCode)
 
 	require.Equal(t, 1, getExitCode)
@@ -105,25 +128,31 @@ func TestAssertPlanAllExitCodeNoError(t *testing.T) {
 		TerragruntBinary: "terragrunt",
 	}
 
-	defer terragrunt.DestroyAll(t, options)
+	defer terragrunt.DestroyAllContext(t, context.Background(),
 
-	getExitCode, errExitCode := terragrunt.PlanAllExitCodeE(t, options)
+		options)
+
+	getExitCode, errExitCode := terragrunt.PlanAllExitCodeContextE(t, context.Background(),
+
+		options)
 	if errExitCode != nil {
 		t.Fatal(errExitCode)
 	}
 
-	// since there is no state file we expect `2` to be the success exit code
 	assert.Equal(t, 2, getExitCode)
 	assertPlanAllExitCode(t, getExitCode, true)
 
-	terragrunt.ApplyAll(t, options)
+	terragrunt.ApplyAllContext(t, context.Background(),
 
-	getExitCode, errExitCode = terragrunt.PlanAllExitCodeE(t, options)
+		options)
+
+	getExitCode, errExitCode = terragrunt.PlanAllExitCodeContextE(t, context.Background(),
+
+		options)
 	if errExitCode != nil {
 		t.Fatal(errExitCode)
 	}
 
-	// since there is a state file we expect `0` to be the success exit code
 	assert.Equal(t, 0, getExitCode)
 	assertPlanAllExitCode(t, getExitCode, true)
 }
@@ -139,7 +168,9 @@ func TestAssertPlanAllExitCodeWithError(t *testing.T) {
 		TerragruntBinary: "terragrunt",
 	}
 
-	getExitCode, errExitCode := terragrunt.PlanAllExitCodeE(t, options)
+	getExitCode, errExitCode := terragrunt.PlanAllExitCodeContextE(t, context.Background(),
+
+		options)
 	require.NoError(t, errExitCode)
 
 	assertPlanAllExitCode(t, getExitCode, false)

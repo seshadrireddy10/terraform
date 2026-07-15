@@ -134,14 +134,18 @@ func (tunnel *Tunnel) getAttachablePodForResourceE(t testing.TestingT) (string, 
 
 // getAttachablePodForDeploymentE will find an active pod associated with the Deployment and return the pod name.
 func (tunnel *Tunnel) getAttachablePodForDeploymentE(t testing.TestingT) (string, error) {
-	deploy, err := GetDeploymentE(t, tunnel.kubectlOptions, tunnel.resourceName)
+	deploy, err := GetDeploymentContextE(t, context.Background(),
+
+		tunnel.kubectlOptions, tunnel.resourceName)
 	if err != nil {
 		return "", err
 	}
 
 	selectorLabelsOfPods := makeLabels(deploy.Spec.Selector.MatchLabels)
 
-	deploymentPods, err := ListPodsE(t, tunnel.kubectlOptions, metav1.ListOptions{LabelSelector: selectorLabelsOfPods})
+	deploymentPods, err := ListPodsContextE(t, context.Background(),
+
+		tunnel.kubectlOptions, metav1.ListOptions{LabelSelector: selectorLabelsOfPods})
 	if err != nil {
 		return "", err
 	}
@@ -157,14 +161,18 @@ func (tunnel *Tunnel) getAttachablePodForDeploymentE(t testing.TestingT) (string
 
 // getAttachablePodForServiceE will find an active pod associated with the Service and return the pod name.
 func (tunnel *Tunnel) getAttachablePodForServiceE(t testing.TestingT) (string, error) {
-	service, err := GetServiceE(t, tunnel.kubectlOptions, tunnel.resourceName)
+	service, err := GetServiceContextE(t, context.Background(),
+
+		tunnel.kubectlOptions, tunnel.resourceName)
 	if err != nil {
 		return "", err
 	}
 
 	selectorLabelsOfPods := makeLabels(service.Spec.Selector)
 
-	servicePods, err := ListPodsE(t, tunnel.kubectlOptions, metav1.ListOptions{LabelSelector: selectorLabelsOfPods})
+	servicePods, err := ListPodsContextE(t, context.Background(),
+
+		tunnel.kubectlOptions, metav1.ListOptions{LabelSelector: selectorLabelsOfPods})
 	if err != nil {
 		return "", err
 	}
@@ -196,7 +204,9 @@ func (tunnel *Tunnel) ForwardPortE(t testing.TestingT) error {
 	)
 
 	// Prepare a kubernetes client for the client-go library
-	clientset, err := GetKubernetesClientFromOptionsE(t, tunnel.kubectlOptions)
+	clientset, err := GetKubernetesClientFromOptionsContextE(t, context.Background(),
+
+		tunnel.kubectlOptions)
 	if err != nil {
 		tunnel.logger.Logf(t, "Error creating a new Kubernetes client: %s", err)
 		return err
@@ -230,14 +240,16 @@ func (tunnel *Tunnel) ForwardPortE(t testing.TestingT) error {
 
 	// in case of services, find target port on pod based on service definition
 	if tunnel.resourceType == ResourceTypeService {
-		service := GetService(t, tunnel.kubectlOptions, tunnel.resourceName)
+		service := GetServiceContext(t, context.Background(), tunnel.kubectlOptions, tunnel.resourceName)
 
 		var portFound = false
 
 		for _, portSpec := range service.Spec.Ports {
 			if portSpec.Port == int32(targetPort) {
 				if portSpec.TargetPort.Type == intstr.String {
-					pod, err := GetPodE(t, tunnel.kubectlOptions, podName)
+					pod, err := GetPodContextE(t, context.Background(),
+
+						tunnel.kubectlOptions, podName)
 					if err != nil {
 						return err
 					}
@@ -296,7 +308,34 @@ func (tunnel *Tunnel) ForwardPortE(t testing.TestingT) error {
 	if tunnel.localPort == 0 {
 		tunnel.logger.Logf(t, "Requested local port is 0. Selecting an open port on host system")
 
-		tunnel.localPort, err = GetAvailablePortE(t)
+		tunnel.localPort, err = GetAvailablePortContextE(t,
+
+			// Construct a new PortForwarder struct that manages the instructed port forward tunnel
+
+			// Open the tunnel in a goroutine so that it is available in the background. Report errors to the main goroutine via
+			// a new channel.
+
+			// Wait for an error or the tunnel to be ready
+
+			// GetAvailablePortContext retrieves an available port on the host machine using the provided context. This delegates the
+			// port selection to the golang net library by starting a server and then checking the port that the server is using.
+			// This will fail the test if it could not find an available port.
+
+			// GetAvailablePort retrieves an available port on the host machine. This delegates the port selection to the golang net
+			// library by starting a server and then checking the port that the server is using. This will fail the test if it could
+			// not find an available port.
+			//
+			// Deprecated: Use GetAvailablePortContext instead.
+
+			// GetAvailablePortContextE retrieves an available port on the host machine using the provided context. This delegates
+			// the port selection to the golang net library by starting a server and then checking the port that the server is using.
+
+			// GetAvailablePortE retrieves an available port on the host machine. This delegates the port selection to the golang net
+			// library by starting a server and then checking the port that the server is using.
+			//
+			// Deprecated: Use GetAvailablePortContextE instead.
+
+			context.Background())
 		if err != nil {
 			tunnel.logger.Logf(t, "Error getting available port: %s", err)
 			return err
@@ -307,7 +346,6 @@ func (tunnel *Tunnel) ForwardPortE(t testing.TestingT) error {
 		defer globalMutex.Unlock()
 	}
 
-	// Construct a new PortForwarder struct that manages the instructed port forward tunnel
 	ports := []string{fmt.Sprintf("%d:%d", tunnel.localPort, targetPort)}
 
 	portforwarder, err := portforward.New(dialer, ports, tunnel.stopChan, tunnel.readyChan, tunnel.out, tunnel.out)
@@ -316,15 +354,12 @@ func (tunnel *Tunnel) ForwardPortE(t testing.TestingT) error {
 		return err
 	}
 
-	// Open the tunnel in a goroutine so that it is available in the background. Report errors to the main goroutine via
-	// a new channel.
 	errChan := make(chan error)
 
 	go func() {
 		errChan <- portforwarder.ForwardPorts()
 	}()
 
-	// Wait for an error or the tunnel to be ready
 	select {
 	case err = <-errChan:
 		tunnel.logger.Logf(t, "Error starting port forwarding tunnel: %s", err)
@@ -335,9 +370,6 @@ func (tunnel *Tunnel) ForwardPortE(t testing.TestingT) error {
 	}
 }
 
-// GetAvailablePortContext retrieves an available port on the host machine using the provided context. This delegates the
-// port selection to the golang net library by starting a server and then checking the port that the server is using.
-// This will fail the test if it could not find an available port.
 func GetAvailablePortContext(t testing.TestingT, ctx context.Context) int {
 	port, err := GetAvailablePortContextE(t, ctx)
 	require.NoError(t, err)
@@ -345,17 +377,10 @@ func GetAvailablePortContext(t testing.TestingT, ctx context.Context) int {
 	return port
 }
 
-// GetAvailablePort retrieves an available port on the host machine. This delegates the port selection to the golang net
-// library by starting a server and then checking the port that the server is using. This will fail the test if it could
-// not find an available port.
-//
-// Deprecated: Use GetAvailablePortContext instead.
 func GetAvailablePort(t testing.TestingT) int {
 	return GetAvailablePortContext(t, context.Background())
 }
 
-// GetAvailablePortContextE retrieves an available port on the host machine using the provided context. This delegates
-// the port selection to the golang net library by starting a server and then checking the port that the server is using.
 func GetAvailablePortContextE(t testing.TestingT, ctx context.Context) (int, error) {
 	l, err := (&net.ListenConfig{}).Listen(ctx, "tcp", ":0")
 	if err != nil {
@@ -377,10 +402,6 @@ func GetAvailablePortContextE(t testing.TestingT, ctx context.Context) (int, err
 	return port, err
 }
 
-// GetAvailablePortE retrieves an available port on the host machine. This delegates the port selection to the golang net
-// library by starting a server and then checking the port that the server is using.
-//
-// Deprecated: Use GetAvailablePortContextE instead.
 func GetAvailablePortE(t testing.TestingT) (int, error) {
 	return GetAvailablePortContextE(t, context.Background())
 }

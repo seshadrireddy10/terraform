@@ -1,6 +1,7 @@
 package terragrunt_test
 
 import (
+	"context"
 	"path"
 	"strings"
 	"testing"
@@ -17,16 +18,21 @@ func TestStackGenerate(t *testing.T) {
 		"testdata/terragrunt-stack-init", t.Name())
 	require.NoError(t, err)
 
-	terragrunt.Init(t, &terragrunt.Options{
-		TerragruntDir:    path.Join(testFolder, "live"),
-		TerragruntBinary: "terragrunt",
-		TerraformArgs:    []string{"-upgrade=true"},
-	})
+	terragrunt.InitContext(t,
 
-	out := terragrunt.StackGenerate(t, &terragrunt.Options{
-		TerragruntDir:    path.Join(testFolder, "live"),
-		TerragruntBinary: "terragrunt",
-	})
+		// First initialize the stack
+		context.Background(), &terragrunt.Options{
+			TerragruntDir:    path.Join(testFolder, "live"),
+			TerragruntBinary: "terragrunt",
+			TerraformArgs:    []string{"-upgrade=true"},
+		})
+
+	out := terragrunt.StackGenerateContext(t,
+
+		context.Background(), &terragrunt.Options{
+			TerragruntDir:    path.Join(testFolder, "live"),
+			TerragruntBinary: "terragrunt",
+		})
 
 	require.True(t, containsEitherString(out, "Processing unit", "Generating unit"))
 	require.DirExists(t, path.Join(testFolder, "live", ".terragrunt-stack"))
@@ -39,19 +45,24 @@ func TestStackGenerateE(t *testing.T) {
 		"testdata/terragrunt-stack-init", t.Name())
 	require.NoError(t, err)
 
-	// First initialize the stack
-	_, err = terragrunt.InitE(t, &terragrunt.Options{
-		TerragruntDir:    path.Join(testFolder, "live"),
-		TerragruntBinary: "terragrunt",
-		TerraformArgs:    []string{"-upgrade=true"},
-	})
+	_, err = terragrunt.InitContextE(t,
+
+		// Then generate the stack
+		context.Background(),
+
+		&terragrunt.Options{
+			TerragruntDir:    path.Join(testFolder, "live"),
+			TerragruntBinary: "terragrunt",
+			TerraformArgs:    []string{"-upgrade=true"},
+		})
 	require.NoError(t, err)
 
-	// Then generate the stack
-	out, err := terragrunt.StackGenerateE(t, &terragrunt.Options{
-		TerragruntDir:    path.Join(testFolder, "live"),
-		TerragruntBinary: "terragrunt",
-	})
+	out, err := terragrunt.StackGenerateContextE(t, context.Background(),
+
+		&terragrunt.Options{
+			TerragruntDir:    path.Join(testFolder, "live"),
+			TerragruntBinary: "terragrunt",
+		})
 	require.NoError(t, err)
 
 	// Validate that generate command produced output
@@ -74,10 +85,12 @@ func TestStackGenerateNonExistentDir(t *testing.T) {
 	t.Parallel()
 
 	// Test with non-existent directory
-	_, err := terragrunt.StackGenerateE(t, &terragrunt.Options{
-		TerragruntDir:    "/non/existent/path",
-		TerragruntBinary: "terragrunt",
-	})
+	_, err := terragrunt.StackGenerateContextE(t, context.Background(),
+
+		&terragrunt.Options{
+			TerragruntDir:    "/non/existent/path",
+			TerragruntBinary: "terragrunt",
+		})
 	require.Error(t, err)
 }
 
@@ -95,18 +108,22 @@ func TestStackGenerateWithArgs(t *testing.T) {
 	require.NoError(t, err)
 
 	// Initialize first
-	_, err = terragrunt.InitE(t, &terragrunt.Options{
-		TerragruntDir:    path.Join(testFolder, "live"),
-		TerragruntBinary: "terragrunt",
-	})
+	_, err = terragrunt.InitContextE(t, context.Background(),
+
+		&terragrunt.Options{
+			TerragruntDir:    path.Join(testFolder, "live"),
+			TerragruntBinary: "terragrunt",
+		})
 	require.NoError(t, err)
 
 	// Generate with TerragruntArgs
-	out, err := terragrunt.StackGenerateE(t, &terragrunt.Options{
-		TerragruntDir:    path.Join(testFolder, "live"),
-		TerragruntBinary: "terragrunt",
-		TerragruntArgs:   []string{"--log-level", "error"},
-	})
+	out, err := terragrunt.StackGenerateContextE(t, context.Background(),
+
+		&terragrunt.Options{
+			TerragruntDir:    path.Join(testFolder, "live"),
+			TerragruntBinary: "terragrunt",
+			TerragruntArgs:   []string{"--log-level", "error"},
+		})
 	require.NoError(t, err)
 	// Verify args were respected
 	require.NotContains(t, out, "level=info")

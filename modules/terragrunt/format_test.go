@@ -1,6 +1,7 @@
 package terragrunt_test
 
 import (
+	"context"
 	"os"
 	"path/filepath"
 	"testing"
@@ -33,13 +34,18 @@ foo="bar"
 	}
 
 	// Run format command
-	terragrunt.FormatAll(t, options)
+	terragrunt.FormatAllContext(t,
 
-	// Read the formatted file to verify it was actually formatted
+		// Read the formatted file to verify it was actually formatted
+
+		// Verify the file was formatted (should have proper spacing now)
+		context.Background(),
+
+		options)
+
 	formattedContent, err := os.ReadFile(tgFile)
 	require.NoError(t, err)
 
-	// Verify the file was formatted (should have proper spacing now)
 	require.Contains(t, string(formattedContent), `source = "git::git@github.com:foo/modules.git//app"`,
 		"Expected file to be formatted with proper spacing")
 	require.Contains(t, string(formattedContent), `inputs = {`,
@@ -71,7 +77,9 @@ foo="bar"
 	}
 
 	// Run format command - should succeed
-	_, err = terragrunt.FormatAllE(t, options)
+	_, err = terragrunt.FormatAllContextE(t, context.Background(),
+
+		options)
 	require.NoError(t, err)
 
 	// Verify the file was actually formatted by reading it

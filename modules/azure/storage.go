@@ -518,7 +518,9 @@ func GetStorageDNSStringContextE(ctx context.Context, storageAccountName, resour
 	}
 
 	if retval {
-		storageSuffix, err2 := GetStorageURISuffixE() //nolint:contextcheck
+		storageSuffix, err2 := GetStorageURISuffixContextE( //nolint:contextcheck
+
+			context.Background())
 		if err2 != nil {
 			return "", err2
 		}

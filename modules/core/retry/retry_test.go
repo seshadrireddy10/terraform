@@ -1,6 +1,7 @@
 package retry_test
 
 import (
+	"context"
 	"errors"
 	"strconv"
 	"testing"
@@ -53,7 +54,10 @@ func TestDoWithRetry(t *testing.T) {
 		t.Run(testCase.description, func(t *testing.T) {
 			t.Parallel()
 
-			actualOutput, err := retry.DoWithRetryE(t, testCase.description, testCase.maxRetries, 1*time.Millisecond, testCase.action)
+			actualOutput, err := retry.DoWithRetryContextE(t,
+
+				// capture range variable for each test case
+				context.Background(), testCase.description, testCase.maxRetries, 1*time.Millisecond, testCase.action)
 			assert.Equal(t, expectedOutput, actualOutput)
 
 			if testCase.expectedError != nil {
@@ -106,12 +110,14 @@ func TestDoWithTimeout(t *testing.T) {
 	}
 
 	for _, testCase := range testCases {
-		testCase := testCase // capture range variable for each test case
+		testCase := testCase
 
 		t.Run(testCase.description, func(t *testing.T) {
 			t.Parallel()
 
-			actualOutput, err := retry.DoWithTimeoutE(t, testCase.description, testCase.timeout, testCase.action)
+			actualOutput, err := retry.DoWithTimeoutContextE(t, context.Background(),
+
+				testCase.description, testCase.timeout, testCase.action)
 			if testCase.expectedError != nil {
 				assert.Equal(t, testCase.expectedError, err)
 			} else {
@@ -129,10 +135,14 @@ func TestDoInBackgroundUntilStopped(t *testing.T) {
 	waitStop := sleepBetweenRetries*2 + sleepBetweenRetries/2
 	counter := 0
 
-	stop := retry.DoInBackgroundUntilStopped(t, t.Name(), sleepBetweenRetries, func() {
-		counter++
-		t.Log(time.Now(), counter)
-	})
+	stop := retry.DoInBackgroundUntilStoppedContext(t,
+
+		// capture range variable for each test case
+
+		context.Background(), t.Name(), sleepBetweenRetries, func() {
+			counter++
+			t.Log(time.Now(), counter)
+		})
 
 	time.Sleep(waitStop)
 	stop.Done()
@@ -259,12 +269,14 @@ func TestDoWithRetryableErrors(t *testing.T) {
 	}
 
 	for _, testCase := range testCases {
-		testCase := testCase // capture range variable for each test case
+		testCase := testCase
 
 		t.Run(testCase.description, func(t *testing.T) {
 			t.Parallel()
 
-			actualOutput, err := retry.DoWithRetryableErrorsE(t, testCase.description, testCase.retryableErrors, testCase.maxRetries, 1*time.Millisecond, testCase.action)
+			actualOutput, err := retry.DoWithRetryableErrorsContextE(t, context.Background(),
+
+				testCase.description, testCase.retryableErrors, testCase.maxRetries, 1*time.Millisecond, testCase.action)
 			assert.Equal(t, expectedOutput, actualOutput)
 
 			if testCase.expectedError != nil {

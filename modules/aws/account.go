@@ -74,7 +74,8 @@ func GetAccountId(t testing.TestingT) string {
 //
 //nolint:staticcheck,revive // preserving deprecated function name
 func GetAccountIdE(t testing.TestingT) (string, error) {
-	return GetAccountIDE(t)
+	return GetAccountIDContextE(t, context.Background())
+
 }
 
 // ExtractAccountIDFromARN extracts the AWS account ID from an IAM ARN.

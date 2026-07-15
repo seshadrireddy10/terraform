@@ -1,6 +1,7 @@
 package terragrunt_test
 
 import (
+	"context"
 	"encoding/json"
 	"os"
 	"path/filepath"
@@ -17,14 +18,22 @@ func TestRender(t *testing.T) {
 	testFolder, err := files.CopyTerragruntFolderToTemp("testdata/terragrunt-no-error", t.Name())
 	require.NoError(t, err)
 
-	output := terragrunt.Render(t, &terragrunt.Options{
-		TerragruntDir:    testFolder,
-		TerragruntBinary: "terragrunt",
-	})
+	output := terragrunt.RenderContext(t,
+
+		// Verify log lines are stripped and indentation is preserved
+
+		// Log lines and metadata lines should be stripped
+		context.
+
+			// Indentation should be preserved (unlike removeLogLines which trims)
+			Background(), &terragrunt.Options{
+			TerragruntDir:    testFolder,
+			TerragruntBinary: "terragrunt",
+		})
 
 	require.Contains(t, output, `source = "`)
 	require.Contains(t, output, `extra_arguments`)
-	// Verify log lines are stripped and indentation is preserved
+
 	require.NotContains(t, output, "level=")
 	require.Contains(t, output, "  source = ")
 }
@@ -35,10 +44,12 @@ func TestRenderJSON(t *testing.T) {
 	testFolder, err := files.CopyTerragruntFolderToTemp("testdata/terragrunt-no-error", t.Name())
 	require.NoError(t, err)
 
-	output := terragrunt.RenderJSON(t, &terragrunt.Options{
-		TerragruntDir:    testFolder,
-		TerragruntBinary: "terragrunt",
-	})
+	output := terragrunt.RenderJSONContext(t,
+
+		context.Background(), &terragrunt.Options{
+			TerragruntDir:    testFolder,
+			TerragruntBinary: "terragrunt",
+		})
 
 	var parsed map[string]any
 	require.NoError(t, json.Unmarshal([]byte(output), &parsed), "output should be valid JSON")
@@ -51,12 +62,10 @@ func TestFilterLogLines(t *testing.T) {
 	input := "20:41:53.564 INFO   some log message\n  source = \"./modules/vpc\"\n\ntime=2023-07-11 level=info msg=hello\n  inputs = {\nGroup 1\n    name = \"test\"\n  }"
 	result := terragrunt.FilterLogLines(input)
 
-	// Log lines and metadata lines should be stripped
 	require.NotContains(t, result, "INFO")
 	require.NotContains(t, result, "level=info")
 	require.NotContains(t, result, "Group 1")
 
-	// Indentation should be preserved (unlike removeLogLines which trims)
 	require.Contains(t, result, "  source = ")
 	require.Contains(t, result, "  inputs = {")
 	require.Contains(t, result, "    name = ")
@@ -68,6 +77,8 @@ func TestRenderE_InvalidConfig(t *testing.T) {
 	tmpDir := t.TempDir()
 	require.NoError(t, os.WriteFile(filepath.Join(tmpDir, "terragrunt.hcl"), []byte("not_valid!!!"), 0644))
 
-	_, err := terragrunt.RenderE(t, &terragrunt.Options{TerragruntDir: tmpDir})
+	_, err := terragrunt.RenderContextE(t, context.Background(),
+
+		&terragrunt.Options{TerragruntDir: tmpDir})
 	require.Error(t, err)
 }

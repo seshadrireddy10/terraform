@@ -186,7 +186,61 @@ func KeyVaultSecretExistsE(keyVaultName, secretName string) (bool, error) {
 // GetKeyVaultSecretsClientContextE creates a KeyVault secrets client.
 // The ctx parameter supports cancellation and timeouts.
 func GetKeyVaultSecretsClientContextE(_ context.Context, keyVaultName string) (*azsecrets.Client, error) {
-	keyVaultSuffix, err := GetKeyVaultURISuffixE() //nolint:contextcheck
+	keyVaultSuffix, err := GetKeyVaultURISuffixContextE( //nolint:contextcheck
+
+		// GetKeyVaultSecretsClientE creates a KeyVault secrets client.
+		//
+		// Deprecated: Use [GetKeyVaultSecretsClientContextE] instead.
+
+		// GetKeyVaultKeysClientContextE creates a KeyVault keys client.
+		// The ctx parameter supports cancellation and timeouts.
+
+		//nolint:contextcheck
+
+		// GetKeyVaultKeysClientE creates a KeyVault keys client.
+		//
+		// Deprecated: Use [GetKeyVaultKeysClientContextE] instead.
+
+		// GetKeyVaultCertificatesClientContextE creates a KeyVault certificates client.
+		// The ctx parameter supports cancellation and timeouts.
+
+		//nolint:contextcheck
+
+		// GetKeyVaultCertificatesClientE creates a KeyVault certificates client.
+		//
+		// Deprecated: Use [GetKeyVaultCertificatesClientContextE] instead.
+
+		// GetKeyVaultContext is a helper function that gets the keyvault management object.
+		// This function would fail the test if there is an error.
+		// The ctx parameter supports cancellation and timeouts.
+
+		// GetKeyVault is a helper function that gets the keyvault management object.
+		// This function would fail the test if there is an error.
+		//
+		// Deprecated: Use [GetKeyVaultContext] instead.
+
+		//nolint:staticcheck
+
+		// GetKeyVaultContextE is a helper function that gets the keyvault management object.
+		// The ctx parameter supports cancellation and timeouts.
+
+		// Create a key vault management client
+
+		// GetKeyVaultWithClient gets the specified Key Vault using the provided VaultsClient.
+		// This variant is useful for testing with fake clients.
+
+		// GetKeyVaultE is a helper function that gets the keyvault management object.
+		//
+		// Deprecated: Use [GetKeyVaultContextE] instead.
+
+		// GetKeyVaultManagementClientContextE is a helper function that will setup a key vault management client.
+		// The ctx parameter supports cancellation and timeouts.
+
+		// GetKeyVaultManagementClientE is a helper function that will setup a key vault management client.
+		//
+		// Deprecated: Use [GetKeyVaultManagementClientContextE] instead.
+
+		context.Background())
 	if err != nil {
 		return nil, err
 	}
@@ -201,17 +255,12 @@ func GetKeyVaultSecretsClientContextE(_ context.Context, keyVaultName string) (*
 	return azsecrets.NewClient(vaultURL, cred, nil)
 }
 
-// GetKeyVaultSecretsClientE creates a KeyVault secrets client.
-//
-// Deprecated: Use [GetKeyVaultSecretsClientContextE] instead.
 func GetKeyVaultSecretsClientE(keyVaultName string) (*azsecrets.Client, error) {
 	return GetKeyVaultSecretsClientContextE(context.Background(), keyVaultName)
 }
 
-// GetKeyVaultKeysClientContextE creates a KeyVault keys client.
-// The ctx parameter supports cancellation and timeouts.
 func GetKeyVaultKeysClientContextE(_ context.Context, keyVaultName string) (*azkeys.Client, error) {
-	keyVaultSuffix, err := GetKeyVaultURISuffixE() //nolint:contextcheck
+	keyVaultSuffix, err := GetKeyVaultURISuffixContextE(context.Background())
 	if err != nil {
 		return nil, err
 	}
@@ -226,17 +275,12 @@ func GetKeyVaultKeysClientContextE(_ context.Context, keyVaultName string) (*azk
 	return azkeys.NewClient(vaultURL, cred, nil)
 }
 
-// GetKeyVaultKeysClientE creates a KeyVault keys client.
-//
-// Deprecated: Use [GetKeyVaultKeysClientContextE] instead.
 func GetKeyVaultKeysClientE(keyVaultName string) (*azkeys.Client, error) {
 	return GetKeyVaultKeysClientContextE(context.Background(), keyVaultName)
 }
 
-// GetKeyVaultCertificatesClientContextE creates a KeyVault certificates client.
-// The ctx parameter supports cancellation and timeouts.
 func GetKeyVaultCertificatesClientContextE(_ context.Context, keyVaultName string) (*azcertificates.Client, error) {
-	keyVaultSuffix, err := GetKeyVaultURISuffixE() //nolint:contextcheck
+	keyVaultSuffix, err := GetKeyVaultURISuffixContextE(context.Background())
 	if err != nil {
 		return nil, err
 	}
@@ -251,16 +295,10 @@ func GetKeyVaultCertificatesClientContextE(_ context.Context, keyVaultName strin
 	return azcertificates.NewClient(vaultURL, cred, nil)
 }
 
-// GetKeyVaultCertificatesClientE creates a KeyVault certificates client.
-//
-// Deprecated: Use [GetKeyVaultCertificatesClientContextE] instead.
 func GetKeyVaultCertificatesClientE(keyVaultName string) (*azcertificates.Client, error) {
 	return GetKeyVaultCertificatesClientContextE(context.Background(), keyVaultName)
 }
 
-// GetKeyVaultContext is a helper function that gets the keyvault management object.
-// This function would fail the test if there is an error.
-// The ctx parameter supports cancellation and timeouts.
 func GetKeyVaultContext(t testing.TestingT, ctx context.Context, resGroupName string, keyVaultName string, subscriptionID string) *armkeyvault.Vault {
 	t.Helper()
 
@@ -270,22 +308,15 @@ func GetKeyVaultContext(t testing.TestingT, ctx context.Context, resGroupName st
 	return keyVault
 }
 
-// GetKeyVault is a helper function that gets the keyvault management object.
-// This function would fail the test if there is an error.
-//
-// Deprecated: Use [GetKeyVaultContext] instead.
 func GetKeyVault(t testing.TestingT, resGroupName string, keyVaultName string, subscriptionID string) *armkeyvault.Vault {
 	t.Helper()
 
-	return GetKeyVaultContext(t, context.Background(), resGroupName, keyVaultName, subscriptionID) //nolint:staticcheck
+	return GetKeyVaultContext(t, context.Background(), resGroupName, keyVaultName, subscriptionID)
 }
 
-// GetKeyVaultContextE is a helper function that gets the keyvault management object.
-// The ctx parameter supports cancellation and timeouts.
 func GetKeyVaultContextE(t testing.TestingT, ctx context.Context, resGroupName string, keyVaultName string, subscriptionID string) (*armkeyvault.Vault, error) {
 	t.Helper()
 
-	// Create a key vault management client
 	vaultClient, err := GetKeyVaultManagementClientContextE(ctx, subscriptionID)
 	if err != nil {
 		return nil, err
@@ -294,8 +325,6 @@ func GetKeyVaultContextE(t testing.TestingT, ctx context.Context, resGroupName s
 	return GetKeyVaultWithClient(ctx, vaultClient, resGroupName, keyVaultName)
 }
 
-// GetKeyVaultWithClient gets the specified Key Vault using the provided VaultsClient.
-// This variant is useful for testing with fake clients.
 func GetKeyVaultWithClient(ctx context.Context, client *armkeyvault.VaultsClient, resGroupName string, keyVaultName string) (*armkeyvault.Vault, error) {
 	resp, err := client.Get(ctx, resGroupName, keyVaultName, nil)
 	if err != nil {
@@ -305,17 +334,12 @@ func GetKeyVaultWithClient(ctx context.Context, client *armkeyvault.VaultsClient
 	return &resp.Vault, nil
 }
 
-// GetKeyVaultE is a helper function that gets the keyvault management object.
-//
-// Deprecated: Use [GetKeyVaultContextE] instead.
 func GetKeyVaultE(t testing.TestingT, resGroupName string, keyVaultName string, subscriptionID string) (*armkeyvault.Vault, error) {
 	t.Helper()
 
 	return GetKeyVaultContextE(t, context.Background(), resGroupName, keyVaultName, subscriptionID)
 }
 
-// GetKeyVaultManagementClientContextE is a helper function that will setup a key vault management client.
-// The ctx parameter supports cancellation and timeouts.
 func GetKeyVaultManagementClientContextE(_ context.Context, subscriptionID string) (*armkeyvault.VaultsClient, error) {
 	clientFactory, err := getArmKeyVaultClientFactory(subscriptionID)
 	if err != nil {
@@ -325,9 +349,6 @@ func GetKeyVaultManagementClientContextE(_ context.Context, subscriptionID strin
 	return clientFactory.NewVaultsClient(), nil
 }
 
-// GetKeyVaultManagementClientE is a helper function that will setup a key vault management client.
-//
-// Deprecated: Use [GetKeyVaultManagementClientContextE] instead.
 func GetKeyVaultManagementClientE(subscriptionID string) (*armkeyvault.VaultsClient, error) {
 	return GetKeyVaultManagementClientContextE(context.Background(), subscriptionID)
 }
